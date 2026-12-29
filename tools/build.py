@@ -212,12 +212,12 @@ def navegacion(actual):
 """
 
 
-def contacto():
-    asunto = "Consulta%20desde%20juanguzmanph.com"
+def contacto(titulo="¿Tenés un<br>proyecto?", lead="Contame qué necesitás y armamos una propuesta a la medida de tu marca.",
+             asunto="Consulta%20desde%20juanguzmanph.com"):
     return f"""<section class="contacto" id="contacto" aria-labelledby="t-contacto">
   <div class="wrap">
-    <h2 id="t-contacto" data-r>¿Tenés un<br>proyecto?</h2>
-    <p class="lead" data-r style="--d:1">Contame qué necesitás y armamos una propuesta a la medida de tu marca.</p>
+    <h2 id="t-contacto" data-r>{titulo}</h2>
+    <p class="lead" data-r style="--d:1">{lead}</p>
     <div class="contacto__acciones" data-r style="--d:2">
       <a class="btn btn--claro" href="mailto:{EMAIL}?subject={asunto}">Escribime {flecha()}</a>
       <a class="btn btn--linea-clara" href="{WHATSAPP_URL}" target="_blank" rel="noopener"><i class="ph-light ph-whatsapp-logo" aria-hidden="true"></i> WhatsApp</a>
@@ -461,6 +461,7 @@ def pagina_inicio():
         <div><h4>Formación</h4><ul>{formacion}</ul></div>
         <div><h4>Herramientas</h4><ul class="herramientas">{herramientas}</ul></div>
       </div>
+      <a class="link sobre__perfil" href="/perfil.html" data-r style="--d:3">Ver mi perfil profesional {flecha()}</a>
     </div>
   </div>
 </section>
@@ -817,6 +818,82 @@ def pagina_diseno():
                    "/diseno.html", f"{SITIO}/img/w/vg-web-hero-1600.jpg") + cuerpo + cierre())
 
 
+# ----------------------------------------------------------------------------
+# Perfil: pagina para reclutadores y equipos (data/perfil.json)
+# El boton del CV y la experiencia aparecen solos cuando se completan en el JSON:
+#   "cv": "archivos/cv-juan-guzman.pdf"
+#   "experiencia": [{"fecha": "", "puesto": "", "lugar": "", "texto": ""}]
+# ----------------------------------------------------------------------------
+PERFIL = json.loads((RAIZ / "data" / "perfil.json").read_text())
+
+APORTES = [
+    ("Diseño gráfico", "Marcas, logos, placas y papelería. Tomo una identidad y la llevo a cada pieza sin que pierda coherencia.",
+     ("d", "vg-gorra"), "Gorra con la marca Villguz", "Ver diseño", "/diseno.html#rebranding"),
+    ("Foto y video", "Conciertos, eventos, deportes, gastronomía y moda. Hago la toma, la edición y el reel final.",
+     ("f", PORTADAS.get("conciertos") or CON_FOTOS[0][2][0][0]), "Público con las manos en alto en un recital", "Ver fotografía", "/fotografia.html"),
+    ("Contenido y redes", "Carruseles, historias, reels y animaciones, con plantillas que ordenan y agilizan la publicación.",
+     ("d", "vg-feed-heladera"), "Carrusel con consejos para la heladera", "Ver redes", "/diseno.html#redes"),
+]
+
+CASOS = [
+    ("Villguz Refrigeración", "Rebranding, redes, gráfica y video", ("d", "vg-credencial"), "Credencial y lanyard de Villguz", "/proyectos/villguz.html"),
+    ("Concesionarias", "Placas de financiación y video de lanzamiento", ("d", "fiat-titano"), "Placa de financiación Fiat Titano", "/proyectos/automotriz.html"),
+    ("Web Villguz", "Diseño y desarrollo web", ("w", "vg-web-hero"), "Portada de la web de Villguz", "/proyectos/villguz-web.html"),
+]
+
+
+def pagina_perfil():
+    p = PERFIL
+    asunto = "Propuesta%20de%20trabajo"
+    cv = (f'<a class="btn btn--secundario" href="/{e(p["cv"])}" target="_blank" rel="noopener">Ver CV en PDF {flecha("ph-arrow-up-right")}</a>' if p.get("cv") else "")
+    aportes = "".join(f"""<li class="aporte" data-r style="--d:{i}"><a href="{u}">
+      <div class="aporte__img img-carga">{img_trabajo(ref, alt, "(min-width: 900px) 33vw, 100vw")}</div>
+      <h3>{t}</h3><p class="texto">{d}</p><span class="link">{v} {flecha()}</span></a></li>
+""" for i, (t, d, ref, alt, v, u) in enumerate(APORTES))
+    casos = "".join(f"""<li data-r><a class="caso" href="{u}">
+      <div class="caso__img img-carga">{img_trabajo(ref, alt, "(min-width: 900px) 220px, 34vw")}</div>
+      <div><h3>{t}</h3><p>{d}</p></div>{flecha()}</a></li>
+""" for t, d, ref, alt, u in CASOS)
+    exp = ""
+    if p.get("experiencia"):
+        filas = "".join(f'<li data-r><span class="meta">{e(x["fecha"])}</span><div><h3>{e(x["puesto"])}</h3><p class="exp__lugar">{e(x["lugar"])}</p>'
+                        f'{"<p class=texto>" + e(x["texto"]) + "</p>" if x.get("texto") else ""}</div></li>' for x in p["experiencia"])
+        exp = f'<section class="perfil__bloque" aria-labelledby="t-exp"><h2 id="t-exp" data-r>Experiencia</h2><ul class="exp">{filas}</ul></section>'
+    formacion = "".join(f"<li>{t}<span>{d}</span></li>" for t, d in FORMACION)
+    herramientas = "".join(f"<li>{h}</li>" for h in HERRAMIENTAS)
+    datos = [("Busco", e(p["busco"])), ("Modalidad", e(p["modalidad"])), ("Disponibilidad", e(p["disponibilidad"])), ("Ubicación", e(p["ubicacion"]))]
+    cuerpo = f"""{navegacion("sobre")}
+<main id="contenido">
+<div class="wrap proy-cab perfil__cab">
+  <span class="etiqueta" data-r>Perfil profesional</span>
+  <h1 data-r>{e(p["titular"])}</h1>
+  <p class="lead" data-r style="--d:1">{e(p["lead"])}</p>
+  <div class="perfil__acciones" data-r style="--d:2">
+    <a class="btn btn--primario" href="mailto:{EMAIL}?subject={asunto}">Escribime {flecha()}</a>
+    {cv}
+    <a class="btn btn--secundario" href="{LINKEDIN_URL}" target="_blank" rel="noopener">LinkedIn {flecha("ph-arrow-up-right")}</a>
+  </div>
+  {ficha([d for d in datos if d[1]])}
+</div>
+<div class="wrap perfil">
+  <section class="perfil__bloque" aria-labelledby="t-aporte"><h2 id="t-aporte" data-r>Qué sumo a tu equipo</h2>
+    <ul class="aportes">{aportes}</ul></section>
+  <section class="perfil__bloque" aria-labelledby="t-casos"><h2 id="t-casos" data-r>Trabajos para mirar primero</h2>
+    <ul class="casos">{casos}</ul></section>
+  {exp}
+  <section class="perfil__bloque" aria-labelledby="t-form"><h2 id="t-form" data-r>Formación y herramientas</h2>
+    <div class="datos perfil__datos" data-r>
+      <ul>{formacion}</ul>
+      <ul class="herramientas">{herramientas}</ul>
+    </div></section>
+</div>
+</main>
+{contacto("¿Trabajamos<br>juntos?", "Contame sobre el puesto y tu equipo. Te respondo con mi disponibilidad y los trabajos que más se acercan a lo que buscás.", asunto)}"""
+    return (cabeza("Perfil profesional · Juan Guzman",
+                   "Juan Guzman, diseñador gráfico, fotógrafo y filmmaker en Tucumán. Disponible para tiempo completo y proyectos, remoto, híbrido o presencial.",
+                   "/perfil.html") + cuerpo + cierre())
+
+
 def relativas(doc, prefijo):
     """Convierte rutas absolutas (/css, /img...) en relativas para que el sitio
     funcione en cualquier servidor, no solo en la raiz del dominio."""
@@ -833,6 +910,7 @@ def main():
     (RAIZ / "index.html").write_text(relativas(pagina_inicio(), ""))
     (RAIZ / "fotografia.html").write_text(relativas(pagina_fotografia(), ""))
     (RAIZ / "diseno.html").write_text(relativas(pagina_diseno(), ""))
+    (RAIZ / "perfil.html").write_text(relativas(pagina_perfil(), ""))
     (RAIZ / "proyectos").mkdir(exist_ok=True)
     # cotizador privado (antes /tarifario/): no se enlaza desde ningun lado
     (RAIZ / "cotizador-q4m9" / "index.html").write_text(relativas(pagina_tarifario(sys.modules[__name__]), "../"))
@@ -841,7 +919,7 @@ def main():
     # favicon: isotipo en tinta
     (RAIZ / "img" / "favicon.svg").write_text(
         (RAIZ / "img" / "isotipo.svg").read_text().replace("#333333", "#1a1a1a"))
-    print("Listo: index.html, fotografia.html, diseno.html y", len(proyectos()), "proyectos")
+    print("Listo: index.html, fotografia.html, diseno.html, perfil.html y", len(proyectos()), "proyectos")
 
 
 import sys  # noqa: E402

@@ -25,7 +25,7 @@ algo importante.
 - Hosting: **GitHub Pages** desde `main` (`CNAME` → `www.juanguzmanph.com`). Cada publicación se
   sube también a la rama `diseno-web` (`git push origin main:diseno-web`).
 - **Las páginas HTML se generan**: `python3 tools/build.py` arma `index.html`, `fotografia.html`,
-  `diseno.html`, `proyectos/*.html` y el cotizador a partir de `data/*.json`. **No edites esos HTML a
+  `diseno.html`, `perfil.html`, `proyectos/*.html` y el cotizador a partir de `data/*.json`. **No edites esos HTML a
   mano**: cambiá `tools/build.py`, `data/`, `css/styles.css` o `js/main.js` y volvé a generar.
 - Publicar: `./actualizar.sh "qué cambié"` (hace pull, genera, commit y push a `main` y `diseno-web`).
   Tarda 3 a 5 minutos en verse. Para verificar en vivo, pedí la página con `?nc=<algo>` y sin caché.
@@ -43,6 +43,7 @@ algo importante.
 | `index.html` | Inicio: portada con fotos (juego para celular y juego para escritorio), frase de presentación, servicios, sobre mí, contacto. |
 | `fotografia.html` | Galerías por categoría: Conciertos, Eventos, Deportes, Gastronomía, Moda, Book, Retratos. Las categorías sin fotos no se muestran (ni en los textos) y aparecen solas al cargarles la primera. |
 | `diseno.html` | Diseño: áreas Web, Sistemas, Rebranding, Logos, Placas, Redes y Motion, con índice que sigue el scroll. |
+| `perfil.html` | Perfil profesional para reclutadores (se entra desde un link en Sobre mí). Datos en `data/perfil.json`: el botón del CV y la experiencia aparecen solos al completar `cv` y `experiencia`. No se edita desde el Interno. Juan busca diseño gráfico, foto/video y contenido (no eligió UX/UI). |
 | `proyectos/` | Casos: `villguz-web.html` (el caso principal de diseño web), `villguz.html`, `automotriz.html`. |
 | `estudio-x7k2/` | **Interno**: panel privado de Juan para editar la web (ver abajo). |
 | `cotizador-q4m9/` | **Cotizador privado** (antes era `/tarifario/`, público). Solo entra Juan. |

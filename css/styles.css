@@ -444,6 +444,37 @@ a.chip { display: inline-flex; align-items: center; }
 .siguiente i { font-size: 0.5em; display: inline-block; vertical-align: 0.35em; margin-left: 0.1em; transition: transform 400ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .siguiente:hover strong { color: var(--terracota); } .siguiente:hover i { transform: translateX(12px); } }
 
+/* ---------- Perfil profesional ---------- */
+.perfil__cab h1 { font-size: clamp(52px, 8vw, 116px); line-height: 0.92; max-width: 24ch; }
+.perfil__cab .lead { max-width: 56ch; }
+.perfil__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.perfil { padding-bottom: var(--seccion); }
+.perfil__bloque { padding-top: clamp(80px, 10vw, 144px); }
+.perfil__bloque h2 { font-size: clamp(44px, 6vw, 80px); margin-bottom: clamp(28px, 4vw, 48px); }
+.aportes, .casos, .exp { list-style: none; margin: 0; padding: 0; display: grid; }
+.aportes { gap: 48px 20px; }
+.aporte a { display: grid; gap: 14px; align-content: start; }
+.aporte .link { width: fit-content; margin-top: 2px; }
+.aporte__img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--carbon); }
+:is(.aporte__img, .caso__img) :is(picture, img) { width: 100%; height: 100%; }
+:is(.aporte__img, .caso__img) img { object-fit: cover; }
+.aporte__img img { object-position: 50% 30%; }
+.casos { border-top: 1px solid var(--linea); }
+.caso { display: grid; grid-template-columns: clamp(104px, 18vw, 220px) minmax(0, 1fr) auto; align-items: center; gap: 16px clamp(16px, 3vw, 40px); padding: 20px 0; border-bottom: 1px solid var(--linea); }
+.caso__img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--carbon); }
+.caso__img img { object-position: 50% 74%; }
+.caso h3 { font-size: clamp(26px, 4.4vw, 44px); overflow-wrap: anywhere; transition: color 200ms ease; }
+.caso p { margin-top: 6px; color: var(--texto-2); font-size: 15px; }
+.caso > i { font-size: 22px; transition: transform 240ms var(--ease-out); }
+.exp { border-top: 1px solid var(--linea); }
+.exp li { display: grid; gap: 8px; padding: 24px 0; border-bottom: 1px solid var(--linea); }
+.exp__lugar { margin-block: 6px 10px; }
+.perfil__datos { margin-top: 0; }
+.perfil__datos .herramientas { align-content: start; align-items: flex-start; }
+.sobre__perfil { width: fit-content; max-width: 100%; }
+@media (hover: hover) and (pointer: fine) { .caso:hover h3 { color: var(--terracota); } .caso:hover > i { transform: translateX(4px); } }
+@media (min-width: 900px) { .aportes { grid-template-columns: repeat(3, 1fr); } .exp li { grid-template-columns: 220px 1fr; } }
+
 /* ---------- Pagina de diseño ---------- */
 .areas { padding-bottom: var(--seccion); }
 .area { padding-top: clamp(72px, 10vw, 144px); scroll-margin-top: 0; }
