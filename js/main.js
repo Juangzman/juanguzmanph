@@ -117,7 +117,8 @@
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveal.forEach((el) => io.observe(el));
+    // la portada se ve entera al entrar: sus textos y flechas no esperan al scroll
+    reveal.forEach((el) => (el.closest('.hero') ? requestAnimationFrame(() => el.classList.add('is-in')) : io.observe(el)));
   } else {
     reveal.forEach((el) => el.classList.add('is-in'));
   }
