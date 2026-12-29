@@ -41,7 +41,7 @@ algo importante.
 | Ruta | Qué es |
 |---|---|
 | `index.html` | Inicio: portada con fotos (juego para celular y juego para escritorio), frase de presentación, servicios, sobre mí, contacto. |
-| `fotografia.html` | Galerías por categoría: Conciertos, Eventos, Deportes, Gastronomía, Moda, Book, Retratos. |
+| `fotografia.html` | Galerías por categoría: Conciertos, Eventos, Deportes, Gastronomía, Moda, Book, Retratos. Las categorías sin fotos no se muestran (ni en los textos) y aparecen solas al cargarles la primera. |
 | `diseno.html` | Diseño: áreas Web, Sistemas, Rebranding, Logos, Placas, Redes y Motion, con índice que sigue el scroll. |
 | `proyectos/` | Casos: `villguz-web.html` (el caso principal de diseño web), `villguz.html`, `automotriz.html`. |
 | `estudio-x7k2/` | **Interno**: panel privado de Juan para editar la web (ver abajo). |

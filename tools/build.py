@@ -122,6 +122,17 @@ def telefono(slug, alt, desliza=True, cls=""):
             f'{captura(slug, alt, "300px")}</div></figure>')
 
 
+# Las categorias sin fotos no se muestran: aparecen solas cuando se les carga la primera foto
+CON_FOTOS = [(k, n, f) for k, n, f in CATEGORIAS if f]
+
+
+def lista_categorias():
+    """«Conciertos, eventos, deportes y moda», solo con las categorias que tienen fotos."""
+    n = [x[1].lower() for x in CON_FOTOS]
+    t = ", ".join(n[:-1]) + (" y " if len(n) > 1 else "") + n[-1] if n else "fotografía"
+    return e(t[0].upper() + t[1:])
+
+
 PORTADAS = {c["id"]: c.get("portada") or (c["fotos"][0]["slug"] if c["fotos"] else None) for c in _GAL}
 ORDEN_INICIO = list(NOMBRES)
 
@@ -172,7 +183,7 @@ def cabeza(titulo, descripcion, ruta, imagen_og=None, extra=""):
 <script defer src="/js/main.js?v={_ver('js/main.js')}"></script>
 {extra}</head>
 <body>
-<a class="sr-only" href="#contenido">Saltar al contenido</a>
+<a class="sr-only saltar" href="#contenido">Saltar al contenido</a>
 """
 
 
@@ -250,7 +261,7 @@ def cierre(visor=False):
 # Areas de diseño: (id, titulo, bajada, imagen, alt). La imagen puede ser
 # ("f", slug) foto, ("d", slug) pieza, ("v", ruta) poster de video o ("r", archivo, w, h) remota.
 AREAS = [
-    ("web", "Diseño web", "Sitios que trabajan", ("w", "vg-web-hero"), "Portada de la web de Villguz Refrigeración"),
+    ("web", "Diseño web", "Sitios que trabajan", ("w", "vg-web-equipos"), "Sección de equipos de la web de Villguz Refrigeración"),
     ("sistemas", "Sistemas internos", "Turnos y liquidaciones", ("w", "sis-turnos"), "Sistema de turnos de Villguz"),
     ("rebranding", "Rebranding", "Identidad completa", ("d", "vg-remera-espalda"), "Remera de trabajo con la nueva marca de Villguz"),
     ("logos", "Logos", "Marcas e isotipos", ("d", "suna-logo"), "Logotipo de Suna, jabones naturales"),
@@ -348,13 +359,15 @@ def pagina_inicio():
     for i, (k, titulo, bajada, ref, alt) in enumerate(AREAS):
         filas += f"""<li data-r style="--d:{i % 3}"><a class="fila" href="/diseno.html#{k}">
       <span class="fila__n">{i + 1:02d}</span>
-      <div class="fila__img img-carga">{img_trabajo(ref, alt, "(min-width: 900px) 300px, 100vw")}</div>
+      <div class="fila__img fila__img--{k} img-carga">{img_trabajo(ref, alt, "(min-width: 900px) 300px, 100vw")}</div>
       <div class="fila__cuerpo"><span class="fila__titulo">{titulo}</span><span class="fila__meta"><span>Diseño</span><span>{bajada}</span></span></div>
     </a></li>
 """
     conteo = {k: len(f) for k, _, f in CATEGORIAS}
     cats = ""
-    for i, k in enumerate([k for k in ORDEN_INICIO if PORTADAS.get(k)]):
+    claves = [k for k in ORDEN_INICIO if PORTADAS.get(k)]
+    columnas = 3 if len(claves) in (3, 5, 6, 9) else 4  # filas completas en escritorio
+    for i, k in enumerate(claves):
         cats += f"""<a class="cat" href="/fotografia.html#{k}" data-r style="--d:{i}">
       <div class="cat__img img-carga">{foto(PORTADAS[k], f"Fotografía de {NOMBRES[k].lower()}", "(min-width: 1100px) 25vw, 72vw")}</div>
       <div class="cat__pie"><h3>{NOMBRES[k]}</h3><span class="meta">{conteo[k]:02d}</span></div>
@@ -386,11 +399,11 @@ def pagina_inicio():
       <div style="display:grid;gap:20px">
         <span class="etiqueta" data-r>01 — Fotografía</span>
         <h2 id="t-foto" data-r>Fotografía</h2>
-        <p class="lead" data-r style="--d:1">Conciertos, eventos, deportes, gastronomía, moda, book y retratos. Elegí una categoría.</p>
+        <p class="lead" data-r style="--d:1">{lista_categorias()}. Elegí una categoría.</p>
       </div>
       <a class="link" href="/fotografia.html" data-r style="--d:2">Ver toda la galería {flecha()}</a>
     </div>
-    <div class="riel">
+    <div class="riel riel--{columnas}">
 {cats}    </div>
   </div>
 </section>
@@ -480,12 +493,12 @@ def pagina_fotografia():
     total = len(orden)
     chips = f'<button class="chip" type="button" data-filtro="todo" aria-pressed="true">Todo<sup>{total}</sup></button>'
     chips += "".join(f'<button class="chip" type="button" data-filtro="{k}" aria-pressed="false">{n}<sup>{len(f)}</sup></button>'
-                     for k, n, f in CATEGORIAS)
+                     for k, n, f in CON_FOTOS)
     cuerpo = f"""{navegacion("fotografia")}
 <main id="contenido">
 <div class="wrap pag-cab">
   <h1 class="lineas" style="font-size:clamp(64px,15vw,184px)"><span><span style="--i:0">Fotografía</span></span></h1>
-  <p class="lead" data-r style="--d:2">Conciertos, eventos, deportes, gastronomía, moda, book y retratos. Tocá cualquier foto para verla en grande.</p>
+  <p class="lead" data-r style="--d:2">{lista_categorias()}. Tocá cualquier foto para verla en grande.</p>
 </div>
 <div class="filtros"><div class="wrap filtros__in" role="toolbar" aria-label="Filtrar por categoría">{chips}</div></div>
 <div class="wrap"><div class="galeria">
@@ -493,7 +506,7 @@ def pagina_fotografia():
 </main>
 {contacto()}"""
     return (cabeza("Fotografía · Juan Guzman",
-                   "Galería de fotografía de Juan Guzman: conciertos, eventos, deportes, gastronomía, moda, book y retratos en Tucumán.",
+                   f"Galería de fotografía de Juan Guzman en Tucumán: {lista_categorias().lower()}.",
                    "/fotografia.html") + cuerpo + cierre(visor=True))
 
 
@@ -571,7 +584,7 @@ def proyectos():
   <div class="mosaico">
     {fig("vg-logo", "Logotipo de Villguz Refrigeración", "c4", "1", claro=True)}
     {fig("vg-remera-frente", "Remera de trabajo con el isotipo de Villguz", "c4", "1", claro=True)}
-    {fig("vg-gorra", "Gorra con la marca Villguz", "c4", "1", claro=True)}
+    {fig("vg-gorra", "Gorra con la marca Villguz", "c4 ancho", "1", claro=True)}
     {fig("vg-credencial", "Credencial y lanyard de Villguz", "c6 ancho", "4/3", "(min-width: 900px) 50vw, 100vw")}
     {fig("vg-llavero", "Lanyard con el patrón de la marca", "c6 ancho", "4/3", "(min-width: 900px) 50vw, 100vw")}
     {fig("vg-sello", "Sello de madera con el isotipo de Villguz", "c4", "1")}

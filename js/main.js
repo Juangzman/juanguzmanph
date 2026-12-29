@@ -155,9 +155,19 @@
     if (!desdeHash) history.replaceState(null, '', cat === 'todo' ? location.pathname : `#${cat}`);
   };
   if (galeria) {
-    chips.forEach((c) => c.addEventListener('click', () => filtrar(c.dataset.filtro)));
+    const barra = document.querySelector('.filtros');
+    const verChip = (c) => { const r = c.parentElement; r.scrollTo({ left: c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+    chips.forEach((c) => c.addEventListener('click', () => {
+      filtrar(c.dataset.filtro); verChip(c);
+      // si venia bajando, el album nuevo arranca desde la primera foto
+      const inicio = galeria.getBoundingClientRect().top + scrollY - barra.offsetHeight - document.querySelector('.nav').offsetHeight;
+      if (scrollY > inicio) scrollTo({ top: inicio, behavior: 'instant' });
+    }));
     const inicial = location.hash.slice(1);
-    if (inicial && document.querySelector(`.chip[data-filtro="${inicial}"]`)) filtrar(inicial, true);
+    if (inicial && document.querySelector(`.chip[data-filtro="${inicial}"]`)) {
+      filtrar(inicial, true);
+      verChip(document.querySelector(`.chip[data-filtro="${inicial}"]`));
+    }
   }
 
   /* ---------- Visor de fotos ---------- */
@@ -242,6 +252,16 @@
       { rootMargin: '-35% 0px -60% 0px' });
     document.querySelectorAll('.area[id]').forEach((s) => so.observe(s));
   }
+
+  /* ---------- Links directos a una seccion: se reacomoda cuando terminan de cargar las letras ---------- */
+  const destino = location.hash.length > 1 && !galeria && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  let toco = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => window.addEventListener(t, () => { toco = true; }, { once: true, passive: true }));
+  const cargo = new Promise((ok) => (document.readyState === 'complete' ? ok() : window.addEventListener('load', ok, { once: true })));
+  Promise.all([cargo, document.fonts ? document.fonts.ready : null]).then(() => {
+    if (destino && !toco) destino.scrollIntoView();
+    html.classList.add('suave');
+  });
 
   /* ---------- Webs: la captura de la pagina completa se recorre sola ---------- */
   const deslizables = document.querySelectorAll('[data-desliza]');
